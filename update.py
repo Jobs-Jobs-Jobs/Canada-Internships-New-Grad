@@ -28,6 +28,15 @@ GRAD = re.compile(r"\b(new ?grad\w*|20\d\d grads?|(university|college|recent) gr
 TOO_SENIOR = re.compile(r"\b(senior|sr\.?|staff|principal|lead|manager|director|head of|vp|vice president|architect|ii|iii|iv|[2-5])\b", re.I)
 INTERN_STAFF = re.compile(r"\b(program|programme|coordinator|recruit\w*|manager|director|supervisor)\b", re.I)
 SKIP_COMPANIES = {"jobgether", "confidential", "jobs for humanity"}
+# Staffing and "training and placement" firms: career offices warn students about them (war room, 2026-12-10).
+PLACEMENT_TITLE = re.compile(r"training\s*(and|&)\s*placement|placement (opportunit|program)|\b(opt|cpt)\b|\bbench\b", re.I)
+PLACEMENT_COMPANY = re.compile(r"infotech|infotek|staffing|talent network|integrated resources|\bit excel\b|"
+                               r"kgs technology|horizon technologies|\bsa technologies\b|atria group|ettain|"
+                               r"miracle software|q analysts|i-link solutions|m&s consulting|paradigm infotech|mthree|collabera|"
+                               r"system canada technologies", re.I)
+# Not tech jobs, whatever the tag says; and places outside the list's country that look like local ones.
+NOT_TECH_TITLE = re.compile(r"\b(cashier|clerk|checkout|grocery|clinic|store associate|merchandis\w*)\b", re.I)
+WRONG_PLACE = re.compile(r"\b(Monterrey|Guadalajara|Ciudad de|Bogot|Bangalore|Bengaluru|Hyderabad|Manila)\b", re.I)
 SKIP_SOURCES = {"himalayas"}  # listings copied from other job boards, not the employer's own site
 TECH_FIELDS = {
     "software_engineering", "backend", "frontend", "fullstack", "mobile", "embedded", "devops", "sre",
@@ -173,12 +182,21 @@ def field(job):
 def usable(job, now):
     if (job.get("company") or "").strip().lower() in SKIP_COMPANIES or job.get("source") in SKIP_SOURCES:
         return False
+    if PLACEMENT_TITLE.search(job.get("title") or "") or PLACEMENT_COMPANY.search(job.get("company") or ""):
+        return False
     if job.get("closed_at") or not job.get("public_slug") or not job.get("title"):
         return False
     if ABROAD.search(job.get("location") or "") and not CITY_ST.search(job.get("location") or ""):
         return False
     if (job.get("reality") or {}).get("fake_freshness"):
         return False
+    title = job.get("title") or ""
+    if NOT_TECH_TITLE.search(title) or WRONG_PLACE.search(job.get("location") or ""):
+        return False
+    years = [int(y) for y in re.findall(r"\b(20\d\d)\b", title)]
+    if years and (max(years) < now.year or (max(years) == now.year and now.month >= 9
+                                            and re.search(r"\b(spring|summer)\b", title, re.I))):
+        return False  # a season that has already started or passed
     return age_days(job, now) <= MAX_AGE_DAYS
 
 
