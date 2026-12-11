@@ -29,11 +29,11 @@ TOO_SENIOR = re.compile(r"\b(senior|sr\.?|staff|principal|lead|manager|director|
 INTERN_STAFF = re.compile(r"\b(program|programme|coordinator|recruit\w*|manager|director|supervisor)\b", re.I)
 SKIP_COMPANIES = {"jobgether", "confidential", "jobs for humanity"}
 # Staffing and "training and placement" firms: career offices warn students about them (war room, 2026-12-10).
-PLACEMENT_TITLE = re.compile(r"training\s*(and|&)\s*placement|placement (opportunit|program)|\b(opt|cpt)\b|\bbench\b", re.I)
+PLACEMENT_TITLE = re.compile(r"training\s*(and|&)\s*placement|placement (opportunit|program)|\b(opt|cpt)\b|\bbench\b|fresher|training (and|&) project", re.I)
 PLACEMENT_COMPANY = re.compile(r"infotech|infotek|staffing|talent network|integrated resources|\bit excel\b|"
                                r"kgs technology|horizon technologies|\bsa technologies\b|atria group|ettain|"
                                r"miracle software|q analysts|i-link solutions|m&s consulting|paradigm infotech|mthree|collabera|"
-                               r"system canada technologies", re.I)
+                               r"system canada technologies|ace it careers|employbridge|hirehawk|sapsol", re.I)
 # Not tech jobs, whatever the tag says; and places outside the list's country that look like local ones.
 NOT_TECH_TITLE = re.compile(r"\b(cashier|clerk|checkout|grocery|clinic|store associate|merchandis\w*)\b", re.I)
 WRONG_PLACE = re.compile(r"\b(Monterrey|Guadalajara|Ciudad de|Bogot|Bangalore|Bengaluru|Hyderabad|Manila)\b", re.I)
