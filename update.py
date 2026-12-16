@@ -37,6 +37,8 @@ PLACEMENT_COMPANY = re.compile(r"infotech|infotek|staffing|talent network|integr
 # Not tech jobs, whatever the tag says; and places outside the list's country that look like local ones.
 NOT_TECH_TITLE = re.compile(r"\b(cashier|clerk|checkout|grocery|clinic|store associate|merchandis\w*)\b", re.I)
 WRONG_PLACE = re.compile(r"\b(Monterrey|Guadalajara|Ciudad de|Bogot|Bangalore|Bengaluru|Hyderabad|Manila)\b", re.I)
+# US places written the Workday/Ashby way, e.g. "US-GA-Atlanta", which the search can tag as Canada too.
+US_CODED = re.compile(r"^\s*US-[A-Z]{2}\b")
 SKIP_SOURCES = {"himalayas"}  # listings copied from other job boards, not the employer's own site
 TECH_FIELDS = {
     "software_engineering", "backend", "frontend", "fullstack", "mobile", "embedded", "devops", "sre",
@@ -191,6 +193,8 @@ def usable(job, now):
     if (job.get("reality") or {}).get("fake_freshness"):
         return False
     title = job.get("title") or ""
+    if US_CODED.search(job.get("location") or ""):
+        return False
     if NOT_TECH_TITLE.search(title) or WRONG_PLACE.search(job.get("location") or ""):
         return False
     years = [int(y) for y in re.findall(r"\b(20\d\d)\b", title)]
